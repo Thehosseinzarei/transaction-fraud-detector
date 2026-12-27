@@ -106,7 +106,15 @@ def metrics_at(y: np.ndarray, score: np.ndarray, threshold: float) -> dict:
 
 
 def roc_auc(y: np.ndarray, score: np.ndarray) -> float:
-    """Mann-Whitney formulation of ROC-AUC, ties counted as 0.5."""
+    """Mann-Whitney formulation of ROC-AUC, ties counted as 0.5.
+
+    Undefined when only one class is present (there is no positive /
+    negative pair to rank), so that case raises instead of returning
+    a silent NaN that could flow into a report.
+    """
+    y = np.asarray(y)
+    if y.sum() == 0 or y.sum() == len(y):
+        raise ValueError("ROC-AUC needs both positive and negative examples.")
     order = np.argsort(score, kind="mergesort")
     ranks = np.empty(len(score), dtype=float)
     ranks[order] = np.arange(1, len(score) + 1)
@@ -118,6 +126,9 @@ def roc_auc(y: np.ndarray, score: np.ndarray) -> float:
 
 
 def average_precision(y: np.ndarray, score: np.ndarray) -> float:
+    y = np.asarray(y)
+    if y.sum() == 0:
+        raise ValueError("Average precision needs at least one positive example.")
     order = np.argsort(-score, kind="mergesort")
     y_sorted = y[order]
     tp = np.cumsum(y_sorted)

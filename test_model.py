@@ -27,6 +27,23 @@ class TestFraudDetector(unittest.TestCase):
         self.assertAlmostEqual(roc_auc(y, np.array([0.1, 0.2, 0.8, 0.9])), 1.0)
         self.assertAlmostEqual(average_precision(y, np.array([0.1, 0.2, 0.8, 0.9])), 1.0)
 
+    def test_roc_auc_single_class_raises_instead_of_nan(self):
+        # A validation slice with no fraud (or only fraud) has no
+        # positive/negative pair to rank; NaN would silently poison
+        # any report built on it.
+        with self.assertRaises(ValueError):
+            roc_auc(np.array([0, 0, 0]), np.array([0.1, 0.2, 0.3]))
+        with self.assertRaises(ValueError):
+            roc_auc(np.array([1, 1]), np.array([0.8, 0.9]))
+
+    def test_average_precision_without_positives_raises(self):
+        with self.assertRaises(ValueError):
+            average_precision(np.array([0, 0]), np.array([0.1, 0.2]))
+
+    def test_roc_auc_counts_ties_as_half(self):
+        y = np.array([0, 1])
+        self.assertAlmostEqual(roc_auc(y, np.array([0.5, 0.5])), 0.5)
+
     def test_logistic_regression_learns(self):
         df = generate(20000, seed=3)
         x = build_features(df).to_numpy()

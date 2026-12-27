@@ -88,7 +88,7 @@ of git; `generate_data.py` alone reproduces it exactly.
 generate_data.py   synthetic dataset (seeded, documented distributions)
 model.py           features, rule baseline, logistic regression, metrics
 main.py            split, train, tune threshold on validation, report
-test_model.py      4 unit tests (reproducibility, metrics, learning)
+test_model.py      7 unit tests (reproducibility, metrics, learning, edge cases)
 output/            metrics.json + precision-recall and coefficient charts
 ```
 
